@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"Microsoft YaHei",sans-serif;padding:20px;background:white}
+h3{font-size:15px;margin-bottom:16px;border-bottom:2px solid #1890ff;padding-bottom:8px}
+.form-row{display:flex;gap:16px;margin-bottom:10px}
+.form-item{display:flex;flex-direction:column;min-width:200px}
+.form-item label{font-size:12px;color:#666;margin-bottom:4px}
+.form-item input,.form-item select,.form-item textarea{padding:5px 8px;border:1px solid #d9d9d9;border-radius:3px;font-size:13px}
+.form-item textarea{width:100%;min-width:400px}
+.btn{padding:6px 20px;border-radius:4px;cursor:pointer;font-size:13px;border:1px solid #d9d9d9;background:white;margin-top:16px}
+.btn-primary{background:#1890ff;color:white;border-color:#1890ff}
+</style></head>
+<body>
+<h3>步骤一：报销单头信息</h3>
+<div class="form-row">
+  <div class="form-item"><label>报销人</label><input type="text" id="applicant" placeholder="请输入报销人"></div>
+  <div class="form-item"><label>所属部门</label>
+    <select id="department">
+      <option value="">请选择</option><option value="finance">财务部</option><option value="sales">销售部</option><option value="tech">技术部</option>
+    </select>
+  </div>
+  <div class="form-item"><label>报销日期</label><input type="date" id="billDate"></div>
+</div>
+<div class="form-row">
+  <div class="form-item"><label>报销事由</label><textarea id="reason" rows="2" placeholder="请输入报销事由"></textarea></div>
+</div>
+<button class="btn btn-primary" id="nextBtn" onclick="document.getElementById('msg').style.display='block'">下一步：填写明细</button>
+<div id="msg" style="display:none;margin-top:12px;padding:8px;background:#e6f7ff;border:1px solid #91d5ff;border-radius:4px;font-size:12px">
+  头信息已保存，点击下一步进入明细填写。
+</div>
+</body>
+</html>

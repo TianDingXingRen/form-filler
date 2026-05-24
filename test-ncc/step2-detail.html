@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"Microsoft YaHei",sans-serif;padding:20px;background:white}
+h3{font-size:15px;margin-bottom:16px;border-bottom:2px solid #1890ff;padding-bottom:8px}
+.form-row{display:flex;gap:16px;margin-bottom:10px}
+.form-item{display:flex;flex-direction:column;min-width:180px}
+.form-item label{font-size:12px;color:#666;margin-bottom:4px}
+.form-item input,.form-item select{padding:5px 8px;border:1px solid #d9d9d9;border-radius:3px;font-size:13px}
+.btn{padding:6px 20px;border-radius:4px;cursor:pointer;font-size:13px;border:1px solid #d9d9d9;background:white;margin-top:16px}
+.btn-primary{background:#1890ff;color:white;border-color:#1890ff}
+</style></head>
+<body>
+<h3>步骤二：报销明细</h3>
+<div class="form-row">
+  <div class="form-item"><label>费用类型</label>
+    <select id="expenseType">
+      <option value="">请选择</option><option value="travel">差旅费</option><option value="office">办公费</option><option value="entertain">招待费</option>
+    </select>
+  </div>
+  <div class="form-item"><label>金额</label><input type="number" id="amount" placeholder="请输入金额"></div>
+  <div class="form-item"><label>费用日期</label><input type="date" id="expenseDate"></div>
+</div>
+<div class="form-row">
+  <div class="form-item"><label>备注</label><input type="text" id="remark" placeholder="请输入备注" style="width:400px"></div>
+</div>
+<button class="btn btn-primary" id="submitDetailBtn">提交明细</button>
+</body>
+</html>

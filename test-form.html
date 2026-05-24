@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>表单测试页面</title>
+<style>
+  body { font-family: "Microsoft YaHei", sans-serif; max-width: 500px; margin: 50px auto; }
+  label { display: block; margin-top: 12px; font-weight: bold; }
+  input, select, textarea { width: 100%; padding: 8px; margin-top: 4px; box-sizing: border-box; }
+  button { margin-top: 20px; width: 100%; padding: 10px; background: #4CAF50; color: white; border: none; font-size: 16px; cursor: pointer; }
+  .result { margin-top: 20px; padding: 12px; background: #e8f5e9; border-radius: 4px; display: none; }
+</style>
+</head>
+<body>
+
+<h2>用户信息登记表</h2>
+<form id="userForm" onsubmit="handleSubmit(event)">
+  <label>姓名</label>
+  <input type="text" id="name" name="name" placeholder="请输入姓名">
+
+  <label>邮箱</label>
+  <input type="email" id="email" name="email" placeholder="请输入邮箱">
+
+  <label>手机号</label>
+  <input type="tel" id="phone" name="phone" placeholder="请输入手机号">
+
+  <label>性别</label>
+  <select id="gender" name="gender">
+    <option value="">请选择</option>
+    <option value="male">男</option>
+    <option value="female">女</option>
+  </select>
+
+  <label>所在城市</label>
+  <select id="city" name="city">
+    <option value="">请选择</option>
+    <option value="beijing">北京</option>
+    <option value="shanghai">上海</option>
+    <option value="guangzhou">广州</option>
+    <option value="shenzhen">深圳</option>
+  </select>
+
+  <label>备注</label>
+  <textarea id="remark" name="remark" rows="3" placeholder="请输入备注信息"></textarea>
+
+  <label>
+    <input type="checkbox" id="agree" name="agree"> 我同意服务条款
+  </label>
+
+  <button type="submit" id="submitBtn">提交</button>
+</form>
+
+<div class="result" id="result"></div>
+
+<script>
+function handleSubmit(e) {
+  e.preventDefault();
+  var fd = new FormData(e.target);
+  var lines = [];
+  fd.forEach(function(v, k) { lines.push(k + ': ' + (v || '(空)')); });
+  var div = document.getElementById('result');
+  div.textContent = '提交成功！\n' + lines.join('\n');
+  div.style.display = 'block';
+}
+</script>
+
+</body>
+</html>

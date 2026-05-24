@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>用友 NCC - 模拟主框架</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: "Microsoft YaHei", sans-serif; overflow: hidden; }
+  .header {
+    height: 50px; background: #1e3a5f; color: white;
+    display: flex; align-items: center; padding: 0 16px;
+    font-size: 14px; font-weight: bold;
+  }
+  .header span { margin-left: 8px; color: #8ab4f8; font-weight: normal; font-size: 12px; }
+  .main { display: flex; height: calc(100vh - 50px); }
+  .sidebar {
+    width: 200px; background: #f0f2f5; border-right: 1px solid #d9d9d9;
+    padding: 8px 0; overflow-y: auto;
+  }
+  .menu-item {
+    padding: 8px 16px; cursor: pointer; font-size: 13px; color: #333;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .menu-item:hover { background: #e6f7ff; }
+  .menu-item.active { background: #1890ff; color: white; }
+  .menu-group { padding: 8px 16px 4px; font-size: 11px; color: #999; }
+  .content { flex: 1; display: flex; flex-direction: column; }
+  .tabs {
+    height: 36px; background: #fafafa; border-bottom: 1px solid #d9d9d9;
+    display: flex; align-items: flex-end; padding: 0 4px; gap: 2px;
+  }
+  .tab {
+    padding: 6px 16px; font-size: 12px; cursor: pointer; border: 1px solid #d9d9d9;
+    border-bottom: none; background: #f5f5f5; border-radius: 4px 4px 0 0;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .tab.active { background: white; border-bottom: 1px solid white; margin-bottom: -0.5px; }
+  .tab .close { font-size: 14px; color: #999; cursor: pointer; }
+  .tab .close:hover { color: #f5222d; }
+  .iframe-container { flex: 1; }
+  iframe { width: 100%; height: 100%; border: none; }
+
+  /* 弹出 Dialog */
+  .dialog-overlay {
+    display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.45); z-index: 1000;
+    justify-content: center; align-items: center;
+  }
+  .dialog-overlay.show { display: flex; }
+  .dialog {
+    background: white; border-radius: 4px; width: 600px; max-height: 80vh;
+    display: flex; flex-direction: column; box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+  .dialog-header {
+    padding: 16px 24px; border-bottom: 1px solid #e8e8e8;
+    font-size: 16px; font-weight: bold; display: flex; justify-content: space-between;
+  }
+  .dialog-close { cursor: pointer; color: #999; font-size: 18px; }
+  .dialog-close:hover { color: #333; }
+  .dialog-body { padding: 24px; overflow-y: auto; flex: 1; }
+  .dialog-footer {
+    padding: 10px 24px; border-top: 1px solid #e8e8e8;
+    display: flex; justify-content: flex-end; gap: 8px;
+  }
+  .btn { padding: 6px 16px; border-radius: 4px; cursor: pointer; font-size: 13px; border: 1px solid #d9d9d9; }
+  .btn-primary { background: #1890ff; color: white; border-color: #1890ff; }
+  .btn-primary:hover { background: #40a9ff; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  用友 NCC Cloud &nbsp; <span>演示环境 v6.5</span>
+</div>
+
+<div class="main">
+  <div class="sidebar">
+    <div class="menu-group">企业建模平台</div>
+    <div class="menu-item">组织管理</div>
+    <div class="menu-item">权限管理</div>
+    <div class="menu-group">财务会计</div>
+    <div class="menu-item" onclick="openTab('凭证录入', 'form-iframe.html')">凭证录入</div>
+    <div class="menu-item" onclick="openTab('科目余额表', 'form-iframe.html')">科目余额表</div>
+    <div class="menu-item active" onclick="openTab('报销单录入', 'form-iframe.html')">报销单录入</div>
+    <div class="menu-group">供应链</div>
+    <div class="menu-item">采购订单</div>
+    <div class="menu-item">销售订单</div>
+    <div class="menu-group">人力资源</div>
+    <div class="menu-item">员工信息</div>
+    <div class="menu-item">薪资核算</div>
+  </div>
+
+  <div class="content">
+    <div class="tabs" id="tabs">
+      <div class="tab active" id="tab-reimburse">
+        报销单录入 <span class="close" onclick="closeTab(event, '报销单录入')">×</span>
+      </div>
+    </div>
+    <div class="iframe-container">
+      <iframe id="mainFrame" src="form-iframe.html"></iframe>
+    </div>
+  </div>
+</div>
+
+<!-- 弹出编辑对话框（模拟 NCC 的卡片编辑） -->
+<div class="dialog-overlay" id="dlgOverlay">
+  <div class="dialog">
+    <div class="dialog-header">
+      编辑报销单明细
+      <span class="dialog-close" onclick="closeDialog()">×</span>
+    </div>
+    <div class="dialog-body">
+      <form id="dialogForm">
+        <label>费用类型</label>
+        <select id="dlg_expenseType" name="expenseType" style="width:100%;padding:6px;margin:4px 0 12px;">
+          <option value="">请选择</option>
+          <option value="travel">差旅费</option>
+          <option value="office">办公费</option>
+          <option value="entertain">招待费</option>
+          <option value="transport">交通费</option>
+        </select>
+
+        <label>金额</label>
+        <input type="number" id="dlg_amount" name="amount" placeholder="请输入金额"
+          style="width:100%;padding:6px;margin:4px 0 12px;">
+
+        <label>发生日期</label>
+        <input type="date" id="dlg_date" name="date"
+          style="width:100%;padding:6px;margin:4px 0 12px;">
+
+        <label>备注说明</label>
+        <textarea id="dlg_remark" name="remark" rows="3" placeholder="请输入备注"
+          style="width:100%;padding:6px;margin:4px 0 12px;"></textarea>
+
+        <label>
+          <input type="checkbox" id="dlg_hasInvoice" name="hasInvoice"> 有发票
+        </label>
+      </form>
+    </div>
+    <div class="dialog-footer">
+      <button class="btn" onclick="closeDialog()">取消</button>
+      <button class="btn btn-primary" id="dlgSave" onclick="saveDialog()">确定</button>
+    </div>
+  </div>
+</div>
+
+<script>
+function openTab(name, url) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('active'));
+
+  const existing = document.querySelector(`[data-name="${name}"]`);
+  if (!existing) {
+    const tab = document.createElement('div');
+    tab.className = 'tab active';
+    tab.dataset.name = name;
+    tab.innerHTML = `${name} <span class="close" onclick="closeTab(event, '${name}')">×</span>`;
+    document.getElementById('tabs').appendChild(tab);
+  } else {
+    existing.classList.add('active');
+  }
+  document.getElementById('mainFrame').src = url;
+}
+
+function closeTab(e, name) {
+  e.stopPropagation();
+  const tab = document.querySelector(`[data-name="${name}"]`);
+  if (tab) tab.remove();
+}
+
+function openDialog() {
+  document.getElementById('dlgOverlay').classList.add('show');
+}
+function closeDialog() {
+  document.getElementById('dlgOverlay').classList.remove('show');
+}
+function saveDialog() {
+  // 将弹窗数据同步到 iframe 内的明细表格
+  const data = {
+    expenseType: document.getElementById('dlg_expenseType').value,
+    amount: document.getElementById('dlg_amount').value,
+    date: document.getElementById('dlg_date').value,
+    remark: document.getElementById('dlg_remark').value,
+    hasInvoice: document.getElementById('dlg_hasInvoice').checked,
+  };
+  const iframe = document.getElementById('mainFrame');
+  iframe.contentWindow.postMessage({ type: 'dialogSave', data }, '*');
+  closeDialog();
+}
+// 监听 iframe 发来的打开弹窗请求
+window.addEventListener('message', (e) => {
+  if (e.data === 'openDialog') openDialog();
+});
+</script>
+
+</body>
+</html>

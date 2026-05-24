@@ -1,0 +1,26 @@
+{
+  "name": "form-filler",
+  "version": "1.0.0",
+  "description": "基于 Playwright 的网页表单自动填写工具 - Electron 桌面版",
+  "main": "electron/main.js",
+  "author": "Form Filler Team",
+  "license": "Proprietary",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "cli": "node src/index.js",
+    "record": "node src/record.js",
+    "gen-test-data": "node create-test-data.js"
+  },
+  "dependencies": {
+    "js-yaml": "4.1.0",
+    "playwright": "1.52.0",
+    "xlsx": "0.18.5"
+  },
+  "devDependencies": {
+    "electron": "35.7.5"
+  }
+}

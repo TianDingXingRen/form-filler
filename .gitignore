@@ -1,0 +1,14 @@
+node_modules/
+data.xlsx
+config.local.yaml
+*.log
+dist/
+out/
+.env
+Thumbs.db
+.DS_Store
+*.swp
+*.swo
+.browser-ws
+fix-electron.js
+create-test-data.js

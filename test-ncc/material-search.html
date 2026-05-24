@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><title>物料搜索</title><style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"Microsoft YaHei",sans-serif;padding:20px;background:white}
+h3{font-size:15px;margin-bottom:16px;border-bottom:2px solid #1890ff;padding-bottom:8px}
+.search-bar{display:flex;gap:8px;margin-bottom:16px}
+.search-bar input{padding:6px 10px;border:1px solid #d9d9d9;border-radius:4px;font-size:13px;width:300px}
+.btn{padding:6px 16px;border-radius:4px;cursor:pointer;font-size:13px;border:1px solid #d9d9d9;background:white}
+.btn-primary{background:#1890ff;color:white;border-color:#1890ff}
+.btn-success{background:#52c41a;color:white;border-color:#52c41a}
+table{width:100%;border-collapse:collapse;margin-top:8px}
+th,td{border:1px solid #e8e8e8;padding:8px 12px;font-size:13px;text-align:left}
+th{background:#fafafa;font-weight:bold}
+tr:hover td{background:#e6f7ff;cursor:pointer}
+tr.selected td{background:#bae7ff}
+.status{padding:8px 12px;background:#fff7e6;border:1px solid #ffd591;border-radius:4px;font-size:12px;margin-bottom:16px}
+.result{padding:8px 12px;background:#f6ffed;border:1px solid #b7eb8f;border-radius:4px;font-size:12px;margin-top:12px;display:none}
+</style></head>
+<body>
+
+<h3>物料搜索与选择</h3>
+
+<div class="search-bar">
+  <input type="text" id="keyword" placeholder="输入物料名称或编码搜索">
+  <button class="btn btn-primary" id="searchBtn" onclick="search()">搜索</button>
+</div>
+
+<div class="status" id="status">请输入关键词搜索物料</div>
+
+<table id="resultTable">
+  <thead>
+    <tr><th></th><th>物料编码</th><th>物料名称</th><th>规格型号</th><th>单位</th><th>库存数量</th></tr>
+  </thead>
+  <tbody id="tableBody">
+    <tr><td colspan="6" style="text-align:center;color:#999">暂无数据，请搜索</td></tr>
+  </tbody>
+</table>
+
+<div class="result" id="selectResult"></div>
+
+<script>
+const allMaterials = [
+  {code:"MAT-001",name:"不锈钢管",spec:"DN50×3.5mm",unit:"米",stock:150},
+  {code:"MAT-002",name:"碳钢板",spec:"10mm×1.5m×6m",unit:"张",stock:30},
+  {code:"MAT-003",name:"角钢",spec:"∠50×50×5mm",unit:"米",stock:200},
+  {code:"MAT-004",name:"螺栓M16",spec:"M16×80 8.8级",unit:"个",stock:5000},
+  {code:"MAT-005",name:"焊条",spec:"E4303 Φ3.2mm",unit:"kg",stock:80},
+  {code:"MAT-006",name:"铜芯电缆",spec:"YJV-0.6/1kV 4×10mm²",unit:"米",stock:300},
+  {code:"MAT-007",name:"法兰盘",spec:"DN50 PN16",unit:"片",stock:120},
+  {code:"MAT-008",name:"密封垫片",spec:"DN50 橡胶",unit:"片",stock:600},
+  {code:"MAT-009",name:"油漆",spec:"环氧富锌底漆 灰色",unit:"桶",stock:25},
+  {code:"MAT-010",name:"不锈钢螺栓",spec:"M12×60 304",unit:"个",stock:2000},
+];
+
+function search(){
+  const kw = document.getElementById("keyword").value.trim().toLowerCase();
+  if(!kw){
+    document.getElementById("status").textContent = "请输入关键词";
+    return;
+  }
+  const results = allMaterials.filter(m =>
+    m.code.toLowerCase().includes(kw) || m.name.toLowerCase().includes(kw) || m.spec.toLowerCase().includes(kw)
+  );
+  const status = document.getElementById("status");
+  status.textContent = `搜索"${document.getElementById("keyword").value}"，找到 ${results.length} 条结果`;
+  status.style.background = results.length > 0 ? "#f6ffed" : "#fff2f0";
+  status.style.borderColor = results.length > 0 ? "#b7eb8f" : "#ffccc7";
+
+  const tbody = document.getElementById("tableBody");
+  if(results.length === 0){
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#999">未找到匹配物料</td></tr>';
+    return;
+  }
+  tbody.innerHTML = results.map((m,i) =>
+    `<tr class="material-row" data-code="${m.code}" data-name="${m.name}" data-spec="${m.spec}" data-unit="${m.unit}" onclick="selectMaterial(this,${i})">
+      <td><input type="radio" name="matSelect" value="${m.code}" id="mat_${i}"></td>
+      <td>${m.code}</td><td>${m.name}</td><td>${m.spec}</td><td>${m.unit}</td><td>${m.stock}</td>
+    </tr>`
+  ).join('');
+}
+
+function selectMaterial(row, index){
+  document.querySelectorAll('.material-row').forEach(r=>r.classList.remove('selected'));
+  row.classList.add('selected');
+  document.getElementById('mat_'+index).checked = true;
+
+  const result = document.getElementById('selectResult');
+  result.style.display = 'block';
+  result.innerHTML = `✓ 已选择物料: <b>${row.dataset.code}</b> ${row.dataset.name} (${row.dataset.spec})`;
+}
+</script>
+</body>
+</html>

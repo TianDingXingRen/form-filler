@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'">
+<title>Form Filler - 登录</title>
+<link rel="stylesheet" href="css/login.css">
+</head>
+<body>
+
+<div class="login-bg"></div>
+
+<div class="login-card">
+  <div class="login-header">
+    <div class="login-logo">F</div>
+    <h1>Form Filler</h1>
+    <p>网页表单自动填写工具</p>
+  </div>
+
+  <form id="loginForm" class="login-form">
+    <div class="form-group">
+      <label>用户名</label>
+      <input type="text" id="username" autocomplete="off" placeholder="请输入用户名" autofocus>
+    </div>
+    <div class="form-group">
+      <label>密码</label>
+      <input type="password" id="password" autocomplete="off" placeholder="请输入密码">
+    </div>
+
+    <div id="loginError" class="login-error" style="display:none"></div>
+
+    <button type="submit" class="login-btn" id="loginBtn">登 录</button>
+  </form>
+
+  <div class="login-footer">
+    <span>Form Filler v2.0</span>
+  </div>
+</div>
+
+<script>
+// 硬编码演示账号（可自行修改）
+var VALID_USERS = {
+  "admin": "admin123",
+  "user": "123456"
+};
+
+var form = document.getElementById("loginForm");
+var errorEl = document.getElementById("loginError");
+var btn = document.getElementById("loginBtn");
+
+form.addEventListener("submit", function(e) {
+  e.preventDefault();
+
+  var username = document.getElementById("username").value.trim();
+  var password = document.getElementById("password").value;
+
+  if (!username || !password) {
+    showError("请输入用户名和密码");
+    return;
+  }
+
+  btn.textContent = "验证中...";
+  btn.disabled = true;
+
+  // 模拟短暂延迟，增加体验感
+  setTimeout(function() {
+    if (VALID_USERS[username] === password) {
+      showError("");
+      // 通知主进程登录成功
+      window.app.loginSuccess();
+    } else {
+      showError("用户名或密码错误");
+      btn.textContent = "登 录";
+      btn.disabled = false;
+      document.getElementById("password").value = "";
+      document.getElementById("password").focus();
+    }
+  }, 400);
+});
+
+function showError(msg) {
+  errorEl.textContent = msg;
+  errorEl.style.display = msg ? "block" : "none";
+}
+
+// 回车键提交
+document.addEventListener("keydown", function(e) {
+  if (e.key === "Enter" && document.activeElement.tagName === "INPUT") {
+    form.dispatchEvent(new Event("submit"));
+  }
+});
+</script>
+
+</body>
+</html>

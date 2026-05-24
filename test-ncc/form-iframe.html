@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: "Microsoft YaHei", sans-serif; padding: 16px; background: white; }
+  h3 { font-size: 15px; margin-bottom: 16px; color: #333; border-bottom: 2px solid #1890ff; padding-bottom: 8px; }
+
+  .toolbar { display: flex; gap: 8px; margin-bottom: 16px; }
+  .btn { padding: 5px 14px; border-radius: 4px; cursor: pointer; font-size: 12px; border: 1px solid #d9d9d9; background: white; }
+  .btn-primary { background: #1890ff; color: white; border-color: #1890ff; }
+
+  .form-section { background: #fafafa; border: 1px solid #e8e8e8; border-radius: 4px; padding: 16px; margin-bottom: 16px; }
+  .section-title { font-size: 13px; font-weight: bold; margin-bottom: 12px; color: #555; }
+  .form-row { display: flex; gap: 16px; margin-bottom: 10px; }
+  .form-item { display: flex; flex-direction: column; min-width: 180px; }
+  .form-item label { font-size: 12px; color: #666; margin-bottom: 4px; }
+  .form-item input, .form-item select, .form-item textarea {
+    padding: 5px 8px; border: 1px solid #d9d9d9; border-radius: 3px; font-size: 13px; width: 100%;
+  }
+  .form-item input:focus, .form-item select:focus { border-color: #1890ff; outline: none; box-shadow: 0 0 0 2px rgba(24,144,255,0.2); }
+
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  th, td { border: 1px solid #e8e8e8; padding: 6px 10px; font-size: 12px; text-align: left; }
+  th { background: #fafafa; font-weight: bold; }
+  tr:hover td { background: #e6f7ff; }
+
+  .status-bar {
+    margin-top: 16px; padding: 8px 12px; background: #f6ffed; border: 1px solid #b7eb8f;
+    border-radius: 4px; font-size: 12px; color: #389e0d; display: none;
+  }
+  label { display: block; }
+</style>
+</head>
+<body>
+
+<h3>报销单录入</h3>
+
+<!-- 工具栏 -->
+<div class="toolbar">
+  <button class="btn" onclick="parent.postMessage('openDialog', '*')">+ 新增明细</button>
+  <button class="btn" onclick="deleteRow()">- 删除选中</button>
+  <button class="btn btn-primary" id="saveBtn">保存</button>
+  <button class="btn" id="submitBtn">提交审批</button>
+</div>
+
+<!-- 主表信息 -->
+<div class="form-section">
+  <div class="section-title">报销单主信息</div>
+  <div class="form-row">
+    <div class="form-item">
+      <label>单据编号</label>
+      <input type="text" id="billNo" name="billNo" placeholder="自动生成" readonly style="background:#f5f5f5">
+    </div>
+    <div class="form-item">
+      <label>报销人</label>
+      <input type="text" id="applicant" name="applicant" placeholder="请输入报销人">
+    </div>
+    <div class="form-item">
+      <label>所属部门</label>
+      <select id="department" name="department">
+        <option value="">请选择</option>
+        <option value="finance">财务部</option>
+        <option value="sales">销售部</option>
+        <option value="tech">技术部</option>
+        <option value="hr">人力资源部</option>
+      </select>
+    </div>
+    <div class="form-item">
+      <label>报销日期</label>
+      <input type="date" id="billDate" name="billDate">
+    </div>
+  </div>
+  <div class="form-row">
+    <div class="form-item" style="flex:1">
+      <label>报销事由</label>
+      <textarea id="reason" name="reason" rows="2" placeholder="请输入报销事由"></textarea>
+    </div>
+  </div>
+</div>
+
+<!-- 明细子表 -->
+<div class="form-section">
+  <div class="section-title">报销明细（子表）</div>
+  <table id="detailTable">
+    <thead>
+      <tr><th>序号</th><th>费用类型</th><th>金额(元)</th><th>日期</th><th>备注</th><th>有发票</th></tr>
+    </thead>
+    <tbody>
+      <tr><td colspan="6" style="text-align:center;color:#999">暂无明细，点击"新增明细"添加</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- 审批信息 -->
+<div class="form-section">
+  <div class="section-title">审批信息</div>
+  <div class="form-row">
+    <div class="form-item">
+      <label>直接上级</label>
+      <select id="approver" name="approver">
+        <option value="">请选择</option>
+        <option value="zhang">张经理</option>
+        <option value="li">李总监</option>
+        <option value="wang">王副总</option>
+      </select>
+    </div>
+    <div class="form-item">
+      <label>紧急程度</label>
+      <select id="urgency" name="urgency">
+        <option value="">请选择</option>
+        <option value="normal">普通</option>
+        <option value="urgent">加急</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<div class="status-bar" id="statusBar"></div>
+
+<script>
+// 接收父框架弹窗保存的数据
+window.addEventListener('message', (e) => {
+  if (e.data.type === 'dialogSave') {
+    addDetailRow(e.data.data);
+  }
+});
+
+let detailSeq = 0;
+
+function addDetailRow(data) {
+  const tbody = document.getElementById('detailTable').querySelector('tbody');
+  if (tbody.querySelector('td[colspan]')) tbody.innerHTML = '';
+  detailSeq++;
+  const expenseMap = { travel: '差旅费', office: '办公费', entertain: '招待费', transport: '交通费' };
+  const tr = document.createElement('tr');
+  tr.onclick = function() { this.classList.toggle('selected'); };
+  tr.innerHTML = [
+    `<td>${detailSeq}</td>`,
+    `<td>${expenseMap[data.expenseType] || data.expenseType}</td>`,
+    `<td>¥${Number(data.amount).toFixed(2)}</td>`,
+    `<td>${data.date}</td>`,
+    `<td>${data.remark}</td>`,
+    `<td>${data.hasInvoice ? '✓' : '✗'}</td>`,
+  ].join('');
+  tbody.appendChild(tr);
+}
+
+function deleteRow() {
+  const selected = document.querySelector('#detailTable .selected');
+  if (selected) selected.remove();
+}
+
+document.getElementById('saveBtn').onclick = function() {
+  document.getElementById('statusBar').style.display = 'block';
+  document.getElementById('statusBar').textContent = '✓ 报销单已保存（草稿）';
+};
+document.getElementById('submitBtn').onclick = function() {
+  document.getElementById('statusBar').style.display = 'block';
+  document.getElementById('statusBar').textContent = '✓ 报销单已提交审批，请等待审核';
+};
+</script>
+
+</body>
+</html>

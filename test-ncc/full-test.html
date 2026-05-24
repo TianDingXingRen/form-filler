@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><title>全功能测试</title><style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"Microsoft YaHei",sans-serif;padding:24px;background:white}
+h3{font-size:15px;margin:24px 0 12px;border-bottom:2px solid #1890ff;padding-bottom:6px}
+h3:first-child{margin-top:0}
+.section{background:#fafafa;border:1px solid #e8e8e8;border-radius:4px;padding:16px;margin-bottom:16px}
+.form-row{display:flex;gap:16px;margin-bottom:10px;flex-wrap:wrap}
+.form-item{display:flex;flex-direction:column;min-width:180px}
+.form-item label{font-size:12px;color:#666;margin-bottom:4px}
+.form-item input,.form-item select,.form-item textarea{padding:5px 8px;border:1px solid #d9d9d9;border-radius:3px;font-size:13px}
+.form-item textarea{width:400px}
+.btn{padding:6px 16px;border-radius:4px;cursor:pointer;font-size:13px;border:1px solid #d9d9d9;background:white;margin-right:8px}
+.btn-primary{background:#1890ff;color:white;border-color:#1890ff}
+.btn-success{background:#52c41a;color:white;border-color:#52c41a}
+.search-bar{display:flex;gap:8px;align-items:center}
+.search-bar input{padding:6px 10px;border:1px solid #d9d9d9;border-radius:4px;font-size:13px;width:250px}
+table{width:100%;border-collapse:collapse;margin-top:8px}
+th,td{border:1px solid #e8e8e8;padding:6px 10px;font-size:12px;text-align:left}
+th{background:#fafafa;font-weight:bold}
+tr.result-row:hover td{background:#e6f7ff;cursor:pointer}
+tr.selected td{background:#bae7ff}
+.file-zone{border:2px dashed #d9d9d9;padding:20px;text-align:center;border-radius:4px;margin-top:8px}
+.result-box{margin-top:10px;padding:10px;border-radius:4px;font-size:12px;display:none}
+.result-ok{background:#f6ffed;border:1px solid #b7eb8f;display:block}
+</style></head>
+<body>
+
+<h3>一、基础字段测试</h3>
+<div class="section" id="sec1">
+  <div class="form-row">
+    <div class="form-item"><label>文本框</label><input type="text" id="textField" placeholder="普通文本"></div>
+    <div class="form-item"><label>数字框</label><input type="number" id="numField" placeholder="数字"></div>
+    <div class="form-item"><label>日期框</label><input type="date" id="dateField"></div>
+  </div>
+  <div class="form-row">
+    <div class="form-item"><label>下拉框</label>
+      <select id="depSelect">
+        <option value="">请选择</option><option value="fin">财务部</option><option value="tech">技术部</option><option value="sales">销售部</option>
+      </select>
+    </div>
+    <div class="form-item"><label>复选框</label>
+      <div><label style="font-weight:normal"><input type="checkbox" id="agreeCheck"> 同意条款</label></div>
+    </div>
+    <div class="form-item"><label>单选按钮</label>
+      <div>
+        <label style="font-weight:normal"><input type="radio" name="priority" value="普通" id="priNormal"> 普通</label>
+        <label style="font-weight:normal;margin-left:8px"><input type="radio" name="priority" value="紧急" id="priUrgent"> 紧急</label>
+      </div>
+    </div>
+  </div>
+  <div class="form-row">
+    <div class="form-item"><label>多行文本</label><textarea id="remarkField" rows="2" placeholder="备注"></textarea></div>
+  </div>
+  <button class="btn btn-primary" id="basicSubmit">保存基础信息</button>
+  <div class="result-box" id="basicResult">基础字段已保存</div>
+</div>
+
+<!-- 物料搜索区域 -->
+<h3>二、搜索点选测试</h3>
+<div class="section" id="sec2">
+  <div class="search-bar">
+    <input type="text" id="searchInput" placeholder="搜索供应商名称">
+    <button class="btn btn-primary" id="searchBtn2">搜索</button>
+  </div>
+  <table id="supplierTable">
+    <thead><tr><th></th><th>编码</th><th>供应商名称</th><th>联系人</th><th>电话</th></tr></thead>
+    <tbody id="supplierBody"><tr><td colspan="5" style="text-align:center;color:#999">请搜索</td></tr></tbody>
+  </table>
+  <div class="result-box" id="supplierResult">已选择供应商</div>
+</div>
+
+<!-- 点击文字测试 -->
+<h3>三、文本点击 / 等待测试</h3>
+<div class="section" id="sec3">
+  <div id="hiddenArea" style="display:none">
+    <button class="btn btn-success" id="confirmBtn">确认提交</button>
+    <span style="margin-left:12px;font-size:12px;color:#999">点击确认后不可撤销</span>
+  </div>
+  <div id="showArea">
+    <span style="font-size:12px;color:#999">点击下方按钮显示确认区域</span><br>
+    <button class="btn" id="showConfirmBtn" onclick="document.getElementById('hiddenArea').style.display='block';document.getElementById('showArea').style.display='none'">显示确认按钮</button>
+  </div>
+  <div class="result-box" id="confirmResult">已确认提交</div>
+</div>
+
+<script>
+// 搜索功能
+const suppliers = [
+  {code:"SUP-001",name:"华东钢材有限公司",contact:"张经理",phone:"13800001111"},
+  {code:"SUP-002",name:"南方机电设备厂",contact:"李工",phone:"13800002222"},
+  {code:"SUP-003",name:"北方管业集团",contact:"王总",phone:"13800003333"},
+  {code:"SUP-004",name:"精密机械加工厂",contact:"赵工",phone:"13800004444"},
+];
+document.getElementById("searchBtn2").addEventListener("click",function(){
+  const kw = document.getElementById("searchInput").value.trim().toLowerCase();
+  const tbody = document.getElementById("supplierBody");
+  const results = suppliers.filter(s=>s.name.includes(kw)||s.code.toLowerCase().includes(kw));
+  if(!results.length){tbody.innerHTML='<tr><td colspan="5" style="text-align:center;color:#999">无匹配结果</td></tr>';return}
+  tbody.innerHTML = results.map((s,i)=>`<tr class="result-row" data-code="${s.code}" data-name="${s.name}" onclick="selectSupplier(this,${i})">
+    <td><input type="radio" name="sup" id="sup_${i}"></td><td>${s.code}</td><td>${s.name}</td><td>${s.contact}</td><td>${s.phone}</td></tr>`).join("");
+});
+
+function selectSupplier(row,i){
+  document.querySelectorAll(".result-row").forEach(r=>r.classList.remove("selected"));
+  row.classList.add("selected");
+  document.getElementById("sup_"+i).checked=true;
+  const r=document.getElementById("supplierResult");
+  r.className="result-box result-ok";
+  r.innerHTML=`✓ 已选择: <b>${row.dataset.code}</b> ${row.dataset.name}`;
+}
+
+// 按钮事件，显示结果
+["basicSubmit","confirmBtn"].forEach(id=>{
+  const el = document.getElementById(id);
+  if(el) el.addEventListener("click",function(){
+    const targetId = id==="basicSubmit"?"basicResult":"confirmResult";
+    document.getElementById(targetId).className="result-box result-ok";
+  });
+});
+</script>
+
+</body>
+</html>

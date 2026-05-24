@@ -1,0 +1,11 @@
+# Form Filler 配置文件
+# 更多示例和说明请参阅 README.md
+
+steps: []
+
+browser:
+  headless: false
+  slow_mo: 60
+  locale: "zh-CN"
+
+timeout: 30000
